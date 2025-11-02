@@ -1,0 +1,13 @@
+[build]
+target = "thumbv8m.main-none-eabi"
+
+[target.thumbv8m.main-none-eabi]
+# Auto-convert and copy to the board when you run `cargo run --release`
+runner = "elf2uf2-rs -d"
+
+# Use your linker script (memory.x)
+rustflags = ["-C", "link-arg=-Tlink.x"]
+
+[env]
+# Helpful to reduce panic size, etc., if you add defmt or other features later
+RUST_LOG = "info"

@@ -1,0 +1,14 @@
+# Build artifacts
+/target
+
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Editor swap/backup files
+*.swp
+*.swo
+*.rs.bk
+
+# Probe-rs and other tooling logs
+*.log

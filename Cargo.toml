@@ -1,0 +1,26 @@
+[package]
+name = "pico2w-embassy"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Pin ALL embassy crates to the SAME commit
+embassy-executor = { git = "https://github.com/embassy-rs/embassy", rev = "cf231d46", features = ["arch-cortex-m", "executor-thread"] }
+embassy-time     = { git = "https://github.com/embassy-rs/embassy", rev = "cf231d46" }
+# RP2350 HAL: enable ONE time driver + the correct chip feature name
+embassy-rp       = { git = "https://github.com/embassy-rs/embassy", rev = "cf231d46", features = ["time-driver", "unstable-pac", "rp235xa", "critical-section-impl"] }
+cyw43            = { git = "https://github.com/embassy-rs/embassy", rev = "cf231d46" }
+cyw43-pio        = { git = "https://github.com/embassy-rs/embassy", rev = "cf231d46" }
+static_cell      = "2.1"
+panic-halt       = "1.0"
+cortex-m-rt      = "0.7"
+log              = { version = "0.4", default-features = false }
+embassy-usb      = { git = "https://github.com/embassy-rs/embassy", rev = "cf231d46" }
+embassy-usb-logger = { git = "https://github.com/embassy-rs/embassy", rev = "cf231d46" }
+
+# (optional, keeps everything unified on that same commit)
+[patch.crates-io]
+embassy-executor    = { git = "https://github.com/embassy-rs/embassy", rev = "cf231d46" }
+embassy-time        = { git = "https://github.com/embassy-rs/embassy", rev = "cf231d46" }
+embassy-time-driver = { git = "https://github.com/embassy-rs/embassy", rev = "cf231d46" }
+embassy-rp          = { git = "https://github.com/embassy-rs/embassy", rev = "cf231d46" }
