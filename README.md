@@ -9,8 +9,8 @@ to the CYW43 is alive before building out networking features.
 
 - Rust toolchain with the `thumbv8m.main-none-eabi` target installed  
   `rustup target add thumbv8m.main-none-eabi`
-- [`elf2uf2-rs`](https://github.com/JoNil/elf2uf2-rs) in `$PATH` (used by
-  `.cargo/config.toml` as the `cargo run` runner)
+- [`picotool`](https://github.com/raspberrypi/picotool) available on your PATH
+  (used by `.cargo/config.toml` to load the ELF over USB)
 - A USB cable connected to the Pico W’s USB port
 - Optional: a serial terminal such as `screen`, `picocom`, or `minicom`
 
@@ -23,48 +23,72 @@ and pull in `elf2uf2-rs` plus a basic serial terminal.
 #### macOS (Homebrew)
 
 ```bash
-brew install rustup-init
+brew install rustup-init picotool screen
 rustup-init -y
 source "$HOME/.cargo/env"
 rustup target add thumbv8m.main-none-eabi
-cargo install elf2uf2-rs
-brew install screen
 ```
 
 #### Fedora
 
 ```bash
-sudo dnf install rustup gcc
+sudo dnf install rustup gcc picotool screen
 rustup-init -y
 source "$HOME/.cargo/env"
 rustup target add thumbv8m.main-none-eabi
-cargo install elf2uf2-rs
-sudo dnf install screen
 ```
 
 #### Ubuntu / Debian
 
 ```bash
 sudo apt update
-sudo apt install curl build-essential pkg-config libusb-1.0-0-dev screen
+sudo apt install curl build-essential pkg-config libusb-1.0-0-dev screen picotool
 curl https://sh.rustup.rs -sSf | sh -s -- -y
 source "$HOME/.cargo/env"
 rustup target add thumbv8m.main-none-eabi
-cargo install elf2uf2-rs
 ```
 
 ## Building & Flashing
 
-The project is configured to convert and copy the UF2 image automatically when
-you run in release mode.
+`cargo run` is wired to `picotool`, so the board must be in BOOTSEL (USB boot)
+mode before you kick off a build. Hold BOOTSEL while plugging the Pico W in (or
+while tapping RESET if you have a button wired), and release once it enumerates.
 
 ```bash
 cargo run --release
 ```
 
-When prompted (or if nothing happens) reset the Pico W into BOOTSEL mode by
-holding the BOOTSEL button while plugging it in, or by holding RESET and
-releasing BOOTSEL first.
+Picotool will detect the board, update only changed flash sectors, verify the
+write, and then start the new firmware automatically. The `RPI-RP2` drive will
+disappear once execution begins—that’s expected.
+
+## Deploying Without a Debug Probe
+
+If you prefer to upload the ELF manually (or your distro lacks packaged
+`picotool`), build it from source:
+
+```bash
+sudo apt install cmake build-essential pkg-config libusb-1.0-0-dev git
+git clone https://github.com/raspberrypi/picotool.git
+cd picotool
+mkdir build && cd build
+cmake ..
+cmake --build .
+sudo cmake --install .
+```
+
+Then keep `.cargo/config.toml`’s runner set to:
+
+```toml
+[target.thumbv8m.main-none-eabi]
+runner = "picotool load --update --verify --execute -t elf"
+```
+
+You can also flash manually at any time with:
+
+```bash
+picotool load --update --verify --execute -t elf target/thumbv8m.main-none-eabi/release/pico2w-embassy
+```
 
 ## Viewing Logs Over USB
 

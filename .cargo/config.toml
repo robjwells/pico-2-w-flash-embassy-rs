@@ -2,8 +2,8 @@
 target = "thumbv8m.main-none-eabi"
 
 [target.thumbv8m.main-none-eabi]
-# Auto-convert and copy to the board when you run `cargo run --release`
-runner = "elf2uf2-rs -d"
+# Use picotool to push the ELF directly when you run `cargo run`.
+runner = "picotool load --update --verify --execute -t elf"
 
 # Use your linker script (memory.x)
 rustflags = ["-C", "link-arg=-Tlink.x"]
