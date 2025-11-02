@@ -1,12 +1,9 @@
 [build]
-target = "thumbv8m.main-none-eabi"
+target = "thumbv8m.main-none-eabihf"
 
-[target.thumbv8m.main-none-eabi]
+[target.thumbv8m.main-none-eabihf]
 # Use picotool to push the ELF directly when you run `cargo run`.
 runner = "picotool load --update --verify --execute -t elf"
-
-# Use your linker script (memory.x)
-rustflags = ["-C", "link-arg=-Tlink.x"]
 
 [env]
 # Helpful to reduce panic size, etc., if you add defmt or other features later
