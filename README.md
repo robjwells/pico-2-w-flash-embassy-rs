@@ -14,6 +14,45 @@ to the CYW43 is alive before building out networking features.
 - A USB cable connected to the Pico W’s USB port
 - Optional: a serial terminal such as `screen`, `picocom`, or `minicom`
 
+### Platform Setup
+
+Below are quick-start commands for installing the global tools on common
+platforms. These install Rust via `rustup`, add the cross-compilation target,
+and pull in `elf2uf2-rs` plus a basic serial terminal.
+
+#### macOS (Homebrew)
+
+```bash
+brew install rustup-init
+rustup-init -y
+source "$HOME/.cargo/env"
+rustup target add thumbv8m.main-none-eabi
+cargo install elf2uf2-rs
+brew install screen
+```
+
+#### Fedora
+
+```bash
+sudo dnf install rustup gcc
+rustup-init -y
+source "$HOME/.cargo/env"
+rustup target add thumbv8m.main-none-eabi
+cargo install elf2uf2-rs
+sudo dnf install screen
+```
+
+#### Ubuntu / Debian
+
+```bash
+sudo apt update
+sudo apt install curl build-essential pkg-config libusb-1.0-0-dev screen
+curl https://sh.rustup.rs -sSf | sh -s -- -y
+source "$HOME/.cargo/env"
+rustup target add thumbv8m.main-none-eabi
+cargo install elf2uf2-rs
+```
+
 ## Building & Flashing
 
 The project is configured to convert and copy the UF2 image automatically when
@@ -58,4 +97,3 @@ increments once per LED blink cycle.
 ## License
 
 Same as Embassy (MIT or Apache-2.0). See `Cargo.toml` for details.
-
